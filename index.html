@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Askme Master | FidaHakim v96</title>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Fira+Code:wght@400;500&family=Outfit:wght@300;600;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://js.puter.com/v2/"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --bd-green: #006a4e; --bd-red: #f42a41; --primary-glow: rgba(0, 106, 78, 0.4); --bg: #010409; }
+        body { font-family: 'Outfit', 'Hind Siliguri', sans-serif; background: var(--bg); color: #e6edf3; height: 100dvh; display: flex; overflow: hidden; margin: 0; }
+        
+        #matrix-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; opacity: 0.1; pointer-events: none; }
+        .ui-wrap { position: relative; z-index: 10; display: flex; width: 100%; height: 100%; }
+        
+        .sidebar { background: rgba(2, 6, 23, 0.98); border-right: 1px solid var(--primary-glow); width: 280px; }
+        #chat-flow { flex: 1; overflow-y: auto; padding: 25px 8%; display: flex; flex-direction: column; gap: 20px; }
+        
+        /* Flag UI */
+        .flag-box { border: 2px solid var(--bd-green); box-shadow: 0 0 15px var(--primary-glow); }
+        .flag-red { background: var(--bd-red); box-shadow: 0 0 10px rgba(244, 42, 65, 0.4); }
+
+        .msg { padding: 18px 24px; border-radius: 26px; max-width: 82%; animation: slideIn 0.4s ease; border: 1px solid rgba(255,255,255,0.05); }
+        .user { align-self: flex-end; background: var(--bd-green); color: white; border-bottom-right-radius: 4px; box-shadow: 0 8px 20px var(--primary-glow); }
+        .ai { align-self: flex-start; background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(20px); border-bottom-left-radius: 4px; }
+        
+        /* Logic Trace Window */
+        .trace-node { background: #000; border-radius: 12px; padding: 15px; border-left: 3px solid var(--bd-red); font-family: 'Fira Code', monospace; font-size: 11px; margin-top: 10px; }
+        .trace-header { color: var(--bd-green); font-weight: 900; margin-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 4px; }
+
+        .input-bar { background: rgba(15, 23, 42, 0.9); border: 1px solid var(--primary-glow); border-radius: 35px; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+    <canvas id="matrix-bg"></canvas>
+    <div class="ui-wrap">
+        <aside class="hidden lg:flex flex-col p-6 sidebar">
+            <div class="mb-8 text-center">
+                <div class="w-12 h-8 bg-[#006a4e] relative rounded mx-auto mb-4 flag-box">
+                    <div class="w-4 h-4 flag-red rounded-full absolute top-1/2 left-[45%] translate-x-[-50%] translate-y-[-50%]"></div>
+                </div>
+                <h2 class="text-xl font-black text-white italic tracking-tighter">Askme <span class="text-emerald-500">v96</span></h2>
+                <p class="text-[9px] font-bold text-slate-500 uppercase tracking-widest mt-1">Dev: FidaHakim 🇧🇩</p>
+            </div>
+
+            <div class="flex-1 space-y-4">
+                <div class="p-4 bg-white/5 rounded-2xl border border-white/5">
+                    <p class="text-[10px] text-emerald-500 font-black uppercase mb-2 tracking-widest">Mainframe Capabilities</p>
+                    <ul class="text-[9px] text-slate-400 space-y-1 font-mono">
+                        <li>> Full Scientific Math</li>
+                        <li>> Celsius/Fahr Conv.</li>
+                        <li>> Local Joke Engine</li>
+                        <li>> Logic Trace Active</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="text-center p-4 border-t border-white/5">
+                <p id="clock" class="text-lg font-black text-white font-mono">00:00:00</p>
+                <p class="text-[8px] text-slate-500 uppercase font-bold tracking-widest">Dhaka Standard</p>
+            </div>
+        </aside>
+
+        <main class="flex-1 flex flex-col p-4 relative">
+            <header class="flex justify-between items-center p-4 bg-white/5 rounded-3xl border border-white/10 mb-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-500"><i class="fas fa-microchip"></i></div>
+                    <div>
+                        <h1 class="text-xs font-black text-white uppercase tracking-widest">Absolute All-Rounder</h1>
+                        <span class="text-[9px] font-bold text-emerald-500 uppercase">FidaHakim Legacy Logic</span>
+                    </div>
+                </div>
+                <button onclick="toggleMode()" class="px-5 py-2.5 rounded-2xl bg-white/5 border border-white/10 text-[10px] font-black text-white uppercase flex items-center gap-2">
+                    <i id="mode-icon" class="fas fa-wifi text-emerald-500"></i> <span id="mode-label">Online</span>
+                </button>
+            </header>
+
+            <div id="chat-flow" class="no-scrollbar"></div>
+
+            <footer class="mt-auto pb-4">
+                <div class="max-w-4xl mx-auto input-bar p-2 flex items-center gap-3">
+                    <textarea id="u-input" rows="1" class="flex-1 bg-transparent py-3 px-4 outline-none text-sm text-white placeholder-slate-800 resize-none" placeholder="Ask for math, jokes, or conversions..."></textarea>
+                    <button onclick="handleSend()" class="w-12 h-12 bg-emerald-600 text-white rounded-2xl flex items-center justify-center shadow-lg active:scale-90 transition-all"><i class="fas fa-bolt"></i></button>
+                </div>
+                <p class="text-[8px] text-center mt-3 text-emerald-500/20 font-black uppercase tracking-[0.5em]">System by FidaHakim 🇧🇩</p>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        let isOnline = true;
+        const input = document.getElementById('u-input');
+
+        // Logic Trace Calculator
+        function runLocalBrain(str) {
+            const low = str.toLowerCase();
+            
+            // Greetings
+            if(["hi", "hello", "hey", "সালাম", "hello bot"].some(x => low.includes(x))) {
+                return { type: 'chat', data: "আসসালামু আলাইকুম! Hello! I am **Askme**, your all-rounder bot developed by **FidaHakim**. How can I serve you today?" };
+            }
+
+            // Jokes
+            if(low.includes("joke") || low.includes("কৌতুক")) {
+                const jokes = [
+                    "কেন কম্পিউটার কখনো তার গার্লফ্রেন্ডকে কল করে না? কারণ তার তো কোনো 'বডি' নেই!",
+                    "Why did the programmer quit his job? Because he didn't get 'arrays'. Haha!",
+                    "অফলাইনে আমি কৌতুক বলছি মানে বুঝতে পারছেন? আপনার ইন্টারনেটের বিল আগে দিন!"
+                ];
+                return { type: 'chat', data: "😂 **Joke Engine:** " + jokes[Math.floor(Math.random()*jokes.length)] };
+            }
+
+            // Temperature Converter (e.g., "30c to f")
+            const tempMatch = low.match(/(\d+)\s*(c|f)\s*to\s*(f|c)/);
+            if(tempMatch) {
+                const val = parseFloat(tempMatch[1]);
+                let res, unit;
+                if(tempMatch[2] === 'c') { res = (val * 9/5) + 32; unit = '°F'; }
+                else { res = (val - 32) * 5/9; unit = '°C'; }
+                return { type: 'trace', title: 'Thermodynamic Conversion', input: str, result: `${res.toFixed(2)}${unit}` };
+            }
+
+            // Scientific Math
+            try {
+                let formula = low.replace(/\^/g, '**').replace(/sin/g, 'Math.sin').replace(/cos/g, 'Math.cos').replace(/sqrt/g, 'Math.sqrt').replace(/pi/g, 'Math.PI');
+                if (formula.match(/[0-9+\-*/().]/)) {
+                    const result = eval(formula);
+                    if(!isNaN(result) && typeof result === 'number') {
+                        return { type: 'trace', title: 'Scientific Calculation', input: str, result: result.toLocaleString() };
+                    }
+                }
+            } catch(e) {}
+
+            return null;
+        }
+
+        async function handleSend() {
+            const val = input.value.trim();
+            if(!val) return;
+            addMsg('user', val);
+            input.value = '';
+            
+            const aiBox = addMsg('ai', '<i class="fas fa-dna fa-spin"></i> FIDAHAKIM NEURAL SYNC...');
+
+            const local = runLocalBrain(val);
+            if(local) {
+                setTimeout(() => {
+                    if(local.type === 'chat') aiBox.innerHTML = local.data;
+                    else {
+                        aiBox.innerHTML = `
+                            <div class="trace-node">
+                                <div class="trace-header">[LOGIC TRACE: ${local.title}]</div>
+                                <div class="opacity-40">> PROCESS_INPUT: "${local.input}"</div>
+                                <div class="text-emerald-500 font-black mt-2">> OUTPUT_RESULT: ${local.result}</div>
+                                <div class="text-[8px] mt-2 opacity-30 tracking-widest text-right">FidaHakim Core v96</div>
+                            </div>
+                        `;
+                    }
+                }, 500);
+                return;
+            }
+
+            if(isOnline) {
+                puter.ai.chat(val, { model: 'gemini-3-flash-preview' }).then(res => { aiBox.innerHTML = marked.parse(res.toString()); });
+            } else {
+                aiBox.innerHTML = "🔌 **Local Brain:** Command not recognized in offline mode. Try math (sin(45)), temperature (30c to f), or say 'Hi'!";
+            }
+        }
+
+        function toggleMode() {
+            isOnline = !isOnline;
+            document.getElementById('mode-label').innerText = isOnline ? "Online" : "Local";
+            document.getElementById('mode-icon').className = isOnline ? "fas fa-wifi text-emerald-500" : "fas fa-bolt text-red-500";
+        }
+
+        function addMsg(role, text) {
+            const d = document.createElement('div');
+            d.className = `msg ${role} prose prose-invert`;
+            d.innerHTML = text.includes('<i') || text.includes('trace-node') ? text : marked.parse(text);
+            document.getElementById('chat-flow').appendChild(d);
+            document.getElementById('chat-flow').scrollTop = 999999;
+            return d;
+        }
+
+        // Matrix Background
+        const canvas = document.getElementById('matrix-bg');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        const drops = Array(Math.floor(canvas.width/16)).fill(1);
+        function draw() {
+            ctx.fillStyle = "rgba(1, 4, 9, 0.1)"; ctx.fillRect(0,0,canvas.width,canvas.height);
+            ctx.fillStyle = "#006a4e"; ctx.font = "14px monospace";
+            drops.forEach((y, i) => {
+                ctx.fillText("01"[Math.floor(Math.random()*2)], i*16, y*16);
+                if(y*16 > canvas.height && Math.random() > 0.98) drops[i] = 0;
+                drops[i]++;
+            });
+        }
+        setInterval(draw, 60);
+        setInterval(() => { document.getElementById('clock').innerText = new Date().toLocaleTimeString('en-GB'); }, 1000);
+    </script>
+</body>
+</html>
